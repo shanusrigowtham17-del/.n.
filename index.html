@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MoMo Café | 3D Luxury Dining Experience</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    *{margin:0;padding:0;overflow:hidden;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+    body{background:#000;color:#f8f9fa;height:100vh;position:relative}
+    #canvas{width:100vw;height:100vh;display:block}
+    .ui{position:fixed;z-index:1000;top:30px;left:30px;right:30px;display:flex;justify-content:space-between;align-items:center}
+    .logo{font-size:2.5rem;font-weight:900;background:linear-gradient(45deg,#d4af37,#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-shadow:0 0 30px #d4af37}
+    .btn-3d{padding:15px 40px;border:2px solid #d4af37;color:#d4af37;background:rgba(0,0,0,.8);backdrop-filter:blur(20px);border-radius:50px;font-weight:700;cursor:pointer;transition:all .3s;text-decoration:none;font-size:1.1rem}
+    .btn-3d:hover{background:#d4af37;color:#000;box-shadow:0 0 30px #d4af37;transform:translateZ(20px) scale(1.05)}
+    .info-panel{position:fixed;bottom:30px;right:30px;background:rgba(26,26,26,.9);backdrop-filter:blur(20px);padding:25px;border-radius:20px;border:1px solid #d4af37;max-width:350px}
+    .info-panel h3{color:#d4af37;margin-bottom:15px;font-size:1.4rem}
+    .info-panel p{margin-bottom:8px;opacity:.9}
+    .contact{font-size:1.2rem;color:#d4af37;margin-top:15px}
+    @media(max-width:768px){.ui{flex-direction:column;gap:20px;top:20px}.info-panel{bottom:20px;right:20px;left:20px;max-width:none}}
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  
+  <div class="ui">
+    <div class="logo">MOMO CAFÉ</div>
+    <a href="tel:+914066522222" class="btn-3d">🍽️ Book Table Now</a>
+  </div>
+
+  <div class="info-panel">
+    <h3>✨ Luxury Dining Experience</h3>
+    <p><strong>📍</strong> Lower Tank Bund Road, Hyderabad</p>
+    <p><strong>🕒</strong> 7PM - 11:30PM | Open Now</p>
+    <p><strong>🍴</strong> International Buffet & Indian</p>
+    <div class="contact">
+      <strong>+91 40 6652 2222</strong>
+    </div>
+  </div>
+
+  <script>
+    // Three.js 3D Scene Setup
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas'), antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x0a0a0a);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    // Controls
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.maxPolarAngle = Math.PI / 2.2;
+
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+    scene.add(ambientLight);
+
+    const pointLight1 = new THREE.PointLight(0xd4af37, 2, 100);
+    pointLight1.position.set(50, 50, 50);
+    pointLight1.castShadow = true;
+    scene.add(pointLight1);
+
+    const pointLight2 = new THREE.PointLight(0xff6b35, 1.5, 100);
+    pointLight2.position.set(-50, 30, 30);
+    scene.add(pointLight2);
+
+    // Floating Restaurant Table (Main 3D Model)
+    const tableGroup = new THREE.Group();
+    scene.add(tableGroup);
+
+    // Table Base
+    const tableGeometry = new THREE.CylinderGeometry(8, 8, 1.5, 32);
+    const tableMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x2a2a2a,
+      metalness: 0.1,
+      roughness: 0.3,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.1
+    });
+    const table = new THREE.Mesh(tableGeometry, tableMaterial);
+    table.castShadow = true;
+    table.receiveShadow = true;
+    tableGroup.add(table);
+
+    // Table Top
+    const topGeometry = new THREE.CylinderGeometry(10, 10, 0.3, 32);
+    const topMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x1a1a1a,
+      metalness: 0.8,
+      roughness: 0.2,
+      clearcoat: 1
+    });
+    const tableTop = new THREE.Mesh(topGeometry, topMaterial);
+    tableTop.position.y = 1;
+    tableTop.castShadow = true;
+    tableTop.receiveShadow = true;
+    tableGroup.add(tableTop);
+
+    // Elegant Chairs (4 around table)
+    const chairMaterial = new THREE.MeshPhysicalMaterial({ color: 0x333333, metalness: 0.3, roughness: 0.4 });
+    for(let i = 0; i < 4; i++) {
+      const chairGroup = new THREE.Group();
+      
+      // Chair seat
+      const seatGeo = new THREE.BoxGeometry(2.5, 0.4, 2.5);
+      const seat =
